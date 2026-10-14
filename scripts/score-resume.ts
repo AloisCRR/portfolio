@@ -342,7 +342,7 @@ function renderBlocks(results: CriterionResult[]): string {
 			section = result.section;
 			lines.push(`## ${section}`);
 		}
-		lines.push(result.id, scoreLine(result), "---");
+		lines.push(`${result.id}: ${result.rule}`, scoreLine(result), "---");
 	}
 	return lines.join("\n");
 }
