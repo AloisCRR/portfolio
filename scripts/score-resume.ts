@@ -10,7 +10,7 @@
  * rubric. `human-judgment` and `contradicted-do-not-enforce` rules never enter the request.
  * `needs-JD` questions are sent only when the resume carries a target job description.
  *
- * Run:  npm run score:resume [-- --json]
+ * Run:  pnpm score:resume [-- --json] [--purpose <purpose>]
  * Env:  TYPESAFE_API_KEY (required to score), DIRECTUS_URL / DIRECTUS_TOKEN (read from .env).
  * Exit: 1 when no resume exists for the purpose or the Directus fetch failed; every other outcome
  *       (including a failed System One call, reported on stderr) exits 0 since the fetch itself
@@ -355,10 +355,41 @@ function scoreLine(result: CriterionResult): string {
 	return `score: ${result.score.toFixed(2)}${result.lowConfidence ? " LOW-CONFIDENCE" : ""}`;
 }
 
+function purposeFromArgv(argv: string[], fallback: string): { purpose: string; unknown: string[] } {
+	const values: string[] = [];
+	const unknown: string[] = [];
+	for (let i = 0; i < argv.length; i++) {
+		const arg = argv[i];
+		if (arg === "--purpose" || arg === "--purpose=" || arg.startsWith("--purpose=")) {
+			const inline = arg.slice("--purpose".length);
+			const value = inline.startsWith("=") ? inline.slice(1) : argv[++i];
+			if (value === undefined || value.startsWith("--")) {
+				console.error("score-resume: --purpose requires a value.");
+				process.exit(2);
+			}
+			values.push(value);
+		} else if (arg === "--json") {
+			continue;
+		} else if (arg.startsWith("--")) {
+			unknown.push(arg);
+		}
+	}
+	if (unknown.length > 0) {
+		console.error(`score-resume: unknown flag(s): ${unknown.join(", ")}`);
+		process.exit(2);
+	}
+	if (values.length > 1) {
+		console.error("score-resume: --purpose given more than once; pass exactly one value.");
+		process.exit(2);
+	}
+	return { purpose: values[0] ?? fallback, unknown };
+}
+
 const asJson = process.argv.includes("--json");
+const { purpose } = purposeFromArgv(process.argv.slice(2), RESUME_PURPOSE);
 let resume: Resume | null;
 try {
-	resume = await fetchResumeByPurpose(RESUME_PURPOSE);
+	resume = await fetchResumeByPurpose(purpose);
 } catch (error) {
 	console.error(
 		`score-resume: Directus fetch failed — ${error instanceof Error ? error.message : String(error)}`,
@@ -366,7 +397,7 @@ try {
 	process.exit(1);
 }
 if (resume === null) {
-	console.error(`score-resume: no resume found for purpose "${RESUME_PURPOSE}".`);
+	console.error(`score-resume: no resume found for purpose "${purpose}".`);
 	process.exit(1);
 }
 
@@ -395,7 +426,7 @@ if (asJson) {
 		JSON.stringify(
 			{
 				model: batch?.model ?? MODEL,
-				purpose: RESUME_PURPOSE,
+				purpose,
 				resume: {
 					name: jsonResume.basics.name,
 					hasTargetJobDescription: state.targetJobDescription !== null,
