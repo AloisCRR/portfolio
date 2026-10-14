@@ -96,3 +96,17 @@ const darkColors = ['#1e3a8a', '#1e40af', '#1d4ed8']; // Dark blue tones
 ```
 
 Both components are used to create a more interesting visual effect between sections of the portfolio.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five canonical triage roles, recorded as `Status:` lines. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
