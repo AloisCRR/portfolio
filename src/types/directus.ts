@@ -29,6 +29,7 @@ export interface WorkExperience {
     title: string;
     location: string;
     description: string;
+    job_description: string | null;
   };
 }
 
@@ -102,6 +103,7 @@ export interface Resume {
   name: string;
   title: string;
   summary: string;
+  target_job_description: string | null;
   links: Link[];
   work_experience: WorkExperience[];
   projects: Project[];

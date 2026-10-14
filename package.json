@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "score:resume": "node scripts/score-resume.ts",
     "astro": "astro"
   },
   "dependencies": {

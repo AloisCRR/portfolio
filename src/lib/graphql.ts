@@ -9,6 +9,7 @@ const resumeSelection = `
     name
     title
     summary
+    target_job_description
     location
     profile_image
     links {
@@ -23,6 +24,7 @@ const resumeSelection = `
         company
         title
         description
+        job_description
         location
         start_date
         end_date
