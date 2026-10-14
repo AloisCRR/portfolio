@@ -1,6 +1,10 @@
 ---
 import ResumeLayout from "../layouts/ResumeLayout.astro";
-import { getResumeByPurpose, RESUME_PURPOSE, toJSONResume } from "../lib/resume";
+import {
+	getResumeByPurpose,
+	RESUME_PURPOSE,
+	toJSONResume,
+} from "../lib/resume";
 import type { JSONResume, JSONResumeEducation } from "../lib/resume";
 
 const resume = await getResumeByPurpose(RESUME_PURPOSE);
@@ -39,7 +43,8 @@ function formatYear(value: string): string {
 }
 
 function formatEducationHeading(entry: JSONResumeEducation): string {
-	return [entry.studyType, entry.area, entry.institution].filter(Boolean).join(", ");
+	const degree = [entry.studyType, entry.area].filter(Boolean).join(", ");
+	return [degree, entry.institution].filter(Boolean).join(" | ");
 }
 
 function displayUrl(url: string): string {
@@ -72,7 +77,9 @@ const contact: ContactItem[] = data
 			<main class="resume">
 				<header class="resume-header">
 					<h1 class="resume-name">{data.basics.name}</h1>
-					{data.basics.label && <p class="resume-label">{data.basics.label}</p>}
+					{data.basics.label && (
+						<p class="resume-label">{data.basics.label}</p>
+					)}
 					{contact.length > 0 && (
 						<div class="resume-contact-block">
 							<hr class="resume-rule" />
@@ -80,7 +87,10 @@ const contact: ContactItem[] = data
 								{contact.map((item, index) => (
 									<>
 										{index > 0 && (
-											<span class="resume-sep" aria-hidden="true">
+											<span
+												class="resume-sep"
+												aria-hidden="true"
+											>
 												|
 											</span>
 										)}
@@ -98,14 +108,20 @@ const contact: ContactItem[] = data
 				</header>
 
 				{data.basics.summary && (
-					<section class="resume-section" aria-labelledby="overview-heading">
+					<section
+						class="resume-section"
+						aria-labelledby="overview-heading"
+					>
 						<h2 id="overview-heading">Overview</h2>
 						<p class="resume-summary">{data.basics.summary}</p>
 					</section>
 				)}
 
 				{data.work.length > 0 && (
-					<section class="resume-section" aria-labelledby="experience-heading">
+					<section
+						class="resume-section"
+						aria-labelledby="experience-heading"
+					>
 						<h2 id="experience-heading">Experience</h2>
 						<ul class="resume-entries">
 							{data.work.map((job) => (
@@ -113,22 +129,38 @@ const contact: ContactItem[] = data
 									<div class="entry-heading">
 										<h3 class="entry-title">
 											{job.position}
-											{job.name && <span class="entry-org">, {job.name}</span>}
+											{job.name && (
+												<span class="entry-org">
+													{" | "}
+													{job.name}
+												</span>
+											)}
 											{job.location && (
-												<span class="entry-location"> — {job.location}</span>
+												<span class="entry-location">
+													{", "}
+													{job.location}
+												</span>
 											)}
 										</h3>
 										<p class="entry-dates">
-											<time datetime={job.startDate}>{formatMonth(job.startDate)}</time>
+											<time datetime={job.startDate}>
+												{formatMonth(job.startDate)}
+											</time>
 											{" – "}
 											{job.endDate ? (
-												<time datetime={job.endDate}>{formatMonth(job.endDate)}</time>
+												<time datetime={job.endDate}>
+													{formatMonth(job.endDate)}
+												</time>
 											) : (
 												<span>Present</span>
 											)}
 										</p>
 									</div>
-									{job.summary && <p class="entry-summary">{job.summary}</p>}
+									{/* {job.summary && (
+										<p class="entry-summary">
+											{job.summary}
+										</p>
+									)} */}
 									{job.highlights.length > 0 && (
 										<ul class="entry-highlights">
 											{job.highlights.map((highlight) => (
@@ -143,7 +175,10 @@ const contact: ContactItem[] = data
 				)}
 
 				{data.education.length > 0 && (
-					<section class="resume-section" aria-labelledby="education-heading">
+					<section
+						class="resume-section"
+						aria-labelledby="education-heading"
+					>
 						<h2 id="education-heading">Education</h2>
 						<ul class="resume-entries">
 							{data.education.map((entry) => (
@@ -152,12 +187,20 @@ const contact: ContactItem[] = data
 										<h3 class="entry-title">
 											{formatEducationHeading(entry)}
 											{entry.location && (
-												<span class="entry-location"> — {entry.location}</span>
+												<span class="entry-location">
+													{", "}
+													{entry.location}
+												</span>
 											)}
 										</h3>
 										{entry.endDate && (
 											<p class="entry-dates">
-												<time datetime={entry.endDate}>{formatYear(entry.endDate)}</time>
+												<span class="entry-dates-label">
+													Graduated:
+												</span>{" "}
+												<time datetime={entry.endDate}>
+													{formatYear(entry.endDate)}
+												</time>
 											</p>
 										)}
 									</div>
@@ -168,12 +211,17 @@ const contact: ContactItem[] = data
 				)}
 
 				{data.skills.length > 0 && (
-					<section class="resume-section" aria-labelledby="skills-heading">
+					<section
+						class="resume-section"
+						aria-labelledby="skills-heading"
+					>
 						<h2 id="skills-heading">Skills</h2>
 						<ul class="resume-skills">
 							{data.skills.map((skill) => (
 								<li class="skill-group">
-									<h3 class="skill-group-name">{skill.name}</h3>
+									<h3 class="skill-group-name">
+										{skill.name}
+									</h3>
 									{skill.keywords.length > 0 && (
 										<ul class="skill-keywords">
 											{skill.keywords.map((keyword) => (
@@ -199,5 +247,30 @@ const contact: ContactItem[] = data
 		)
 	}
 
-	<button class="resume-print" type="button" onclick="window.print()">Print resume</button>
+	<div class="resume-actions">
+		<button class="resume-print" type="button" data-resume-print="letter">
+			Print · Letter
+		</button>
+	</div>
+	<script>
+		const root = document.documentElement;
+		const buttons = document.querySelectorAll<HTMLButtonElement>(
+			"[data-resume-print]",
+		);
+
+		buttons.forEach((button) => {
+			button.addEventListener("click", () => {
+				const mode = button.getAttribute("data-resume-print");
+				if (mode === "continuous") {
+					root.setAttribute("data-resume-export", "continuous");
+				} else {
+					root.removeAttribute("data-resume-export");
+				}
+				window.print();
+			});
+		});
+		window.addEventListener("afterprint", () => {
+			root.removeAttribute("data-resume-export");
+		});
+	</script>
 </ResumeLayout>
