@@ -1,5 +1,5 @@
 import { createDirectus, graphql, staticToken } from "@directus/sdk";
-import type { Resume, Schema } from "../types/directus";
+import type { Schema } from "../types/directus";
 
 export const directus = createDirectus<Schema>(import.meta.env.DIRECTUS_URL)
 	.with(staticToken(import.meta.env.DIRECTUS_TOKEN))
@@ -96,12 +96,6 @@ const resumeSelection = `
     }
 `;
 
-const getResumeQuery = `
-query GetResume {
-  resumes(filter: { id: { _eq: 1 } }) {
-    id${resumeSelection}  }
-}
-`;
 
 export const getResumeByPurposeQuery = `
 query GetResumeByPurpose($purpose: String!) {
@@ -111,15 +105,3 @@ query GetResumeByPurpose($purpose: String!) {
 }
 `;
 
-export async function getResumeData(): Promise<Resume | null> {
-	try {
-		const result = await directus.query<{ resumes: Resume[] }>(getResumeQuery);
-		if (result && result.resumes && result.resumes.length > 0) {
-			return result.resumes[0];
-		}
-		return null;
-	} catch (error) {
-		console.error("Error fetching resume data:", error);
-		return null;
-	}
-}

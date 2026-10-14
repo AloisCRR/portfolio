@@ -2,6 +2,7 @@ import type { Resume } from "../types/directus";
 import { directus, getResumeByPurposeQuery } from "./graphql";
 
 export const RESUME_PURPOSE = "resume-en-latest";
+export const PORTFOLIO_PURPOSE = "portfolio-latest";
 
 export async function getResumeByPurpose(purpose: string): Promise<Resume | null> {
 	try {

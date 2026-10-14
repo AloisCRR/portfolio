@@ -8,10 +8,10 @@ import Hero from "../components/Hero.astro";
 import Projects from "../components/Projects.astro";
 import Skills from "../components/Skills.astro";
 import Layout from "../layouts/Layout.astro";
-import { getResumeData } from "../lib/graphql";
+import { getResumeByPurpose, PORTFOLIO_PURPOSE } from "../lib/resume";
 import type { Resume } from "../types/directus";
 
-const resume: Resume | null = await getResumeData();
+const resume: Resume | null = await getResumeByPurpose(PORTFOLIO_PURPOSE);
 ---
 
 <Layout
