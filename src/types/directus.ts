@@ -98,6 +98,7 @@ export interface Award {
 
 export interface Resume {
   id: number;
+  purpose: string;
   name: string;
   title: string;
   summary: string;

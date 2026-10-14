@@ -1,0 +1,203 @@
+---
+import ResumeLayout from "../layouts/ResumeLayout.astro";
+import { getResumeByPurpose, RESUME_PURPOSE, toJSONResume } from "../lib/resume";
+import type { JSONResume, JSONResumeEducation } from "../lib/resume";
+
+const resume = await getResumeByPurpose(RESUME_PURPOSE);
+const data: JSONResume | null = resume ? toJSONResume(resume) : null;
+
+const title = data?.basics.name
+	? `${data.basics.name}${data.basics.label ? ` | ${data.basics.label}` : ""}`
+	: "Resume | Alois Carrera";
+const description = data?.basics.summary || "Resume of Alois Carrera.";
+
+const MONTHS = [
+	"Jan",
+	"Feb",
+	"Mar",
+	"Apr",
+	"May",
+	"Jun",
+	"Jul",
+	"Aug",
+	"Sep",
+	"Oct",
+	"Nov",
+	"Dec",
+];
+
+function formatMonth(value: string): string {
+	const match = /^(\d{4})-(\d{2})/.exec(value);
+	if (!match) return value;
+	const month = MONTHS[Number(match[2]) - 1];
+	return month ? `${month} ${match[1]}` : match[1];
+}
+
+function formatYear(value: string): string {
+	const match = /^(\d{4})/.exec(value);
+	return match ? match[1] : value;
+}
+
+function formatEducationHeading(entry: JSONResumeEducation): string {
+	return [entry.studyType, entry.area, entry.institution].filter(Boolean).join(", ");
+}
+
+function displayUrl(url: string): string {
+	return url
+		.replace(/^mailto:/, "")
+		.replace(/^https?:\/\//, "")
+		.replace(/^www\./, "")
+		.replace(/\/+$/, "");
+}
+
+interface ContactItem {
+	text: string;
+	href?: string;
+}
+
+const contact: ContactItem[] = data
+	? [
+			...(data.basics.location ? [{ text: data.basics.location }] : []),
+			...data.basics.profiles.map((profile) => ({
+				text: displayUrl(profile.url),
+				href: profile.url,
+			})),
+		]
+	: [];
+---
+
+<ResumeLayout title={title} description={description}>
+	{
+		data ? (
+			<main class="resume">
+				<header class="resume-header">
+					<h1 class="resume-name">{data.basics.name}</h1>
+					{data.basics.label && <p class="resume-label">{data.basics.label}</p>}
+					{contact.length > 0 && (
+						<div class="resume-contact-block">
+							<hr class="resume-rule" />
+							<address class="resume-contact">
+								{contact.map((item, index) => (
+									<>
+										{index > 0 && (
+											<span class="resume-sep" aria-hidden="true">
+												|
+											</span>
+										)}
+										{item.href ? (
+											<a href={item.href}>{item.text}</a>
+										) : (
+											<span>{item.text}</span>
+										)}
+									</>
+								))}
+							</address>
+							<hr class="resume-rule" />
+						</div>
+					)}
+				</header>
+
+				{data.basics.summary && (
+					<section class="resume-section" aria-labelledby="overview-heading">
+						<h2 id="overview-heading">Overview</h2>
+						<p class="resume-summary">{data.basics.summary}</p>
+					</section>
+				)}
+
+				{data.work.length > 0 && (
+					<section class="resume-section" aria-labelledby="experience-heading">
+						<h2 id="experience-heading">Experience</h2>
+						<ul class="resume-entries">
+							{data.work.map((job) => (
+								<li class="resume-entry">
+									<div class="entry-heading">
+										<h3 class="entry-title">
+											{job.position}
+											{job.name && <span class="entry-org">, {job.name}</span>}
+											{job.location && (
+												<span class="entry-location"> — {job.location}</span>
+											)}
+										</h3>
+										<p class="entry-dates">
+											<time datetime={job.startDate}>{formatMonth(job.startDate)}</time>
+											{" – "}
+											{job.endDate ? (
+												<time datetime={job.endDate}>{formatMonth(job.endDate)}</time>
+											) : (
+												<span>Present</span>
+											)}
+										</p>
+									</div>
+									{job.summary && <p class="entry-summary">{job.summary}</p>}
+									{job.highlights.length > 0 && (
+										<ul class="entry-highlights">
+											{job.highlights.map((highlight) => (
+												<li>{highlight}</li>
+											))}
+										</ul>
+									)}
+								</li>
+							))}
+						</ul>
+					</section>
+				)}
+
+				{data.education.length > 0 && (
+					<section class="resume-section" aria-labelledby="education-heading">
+						<h2 id="education-heading">Education</h2>
+						<ul class="resume-entries">
+							{data.education.map((entry) => (
+								<li class="resume-entry">
+									<div class="entry-heading">
+										<h3 class="entry-title">
+											{formatEducationHeading(entry)}
+											{entry.location && (
+												<span class="entry-location"> — {entry.location}</span>
+											)}
+										</h3>
+										{entry.endDate && (
+											<p class="entry-dates">
+												<time datetime={entry.endDate}>{formatYear(entry.endDate)}</time>
+											</p>
+										)}
+									</div>
+								</li>
+							))}
+						</ul>
+					</section>
+				)}
+
+				{data.skills.length > 0 && (
+					<section class="resume-section" aria-labelledby="skills-heading">
+						<h2 id="skills-heading">Skills</h2>
+						<ul class="resume-skills">
+							{data.skills.map((skill) => (
+								<li class="skill-group">
+									<h3 class="skill-group-name">{skill.name}</h3>
+									{skill.keywords.length > 0 && (
+										<ul class="skill-keywords">
+											{skill.keywords.map((keyword) => (
+												<li>{keyword}</li>
+											))}
+										</ul>
+									)}
+								</li>
+							))}
+						</ul>
+					</section>
+				)}
+			</main>
+		) : (
+			<main class="resume">
+				<header class="resume-header">
+					<h1 class="resume-name">Resume unavailable</h1>
+				</header>
+				<p class="resume-summary">
+					The resume data could not be loaded. Please try again later.
+				</p>
+			</main>
+		)
+	}
+
+	<button class="resume-print" type="button" onclick="window.print()">Print resume</button>
+</ResumeLayout>

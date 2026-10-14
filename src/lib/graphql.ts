@@ -1,14 +1,11 @@
 import { createDirectus, graphql, staticToken } from "@directus/sdk";
 import type { Resume, Schema } from "../types/directus";
 
-const directus = createDirectus<Schema>(import.meta.env.DIRECTUS_URL)
+export const directus = createDirectus<Schema>(import.meta.env.DIRECTUS_URL)
 	.with(staticToken(import.meta.env.DIRECTUS_TOKEN))
 	.with(graphql());
 
-const getResumeQuery = `
-query GetResume {
-  resumes(filter: { id: { _eq: 1 } }) {
-    id
+const resumeSelection = `
     name
     title
     summary
@@ -97,7 +94,20 @@ query GetResume {
         date
       }
     }
-  }
+`;
+
+const getResumeQuery = `
+query GetResume {
+  resumes(filter: { id: { _eq: 1 } }) {
+    id${resumeSelection}  }
+}
+`;
+
+export const getResumeByPurposeQuery = `
+query GetResumeByPurpose($purpose: String!) {
+  resumes(filter: { purpose: { _eq: $purpose } }, limit: 1) {
+    id
+    purpose${resumeSelection}  }
 }
 `;
 
