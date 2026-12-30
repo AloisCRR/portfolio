@@ -1,6 +1,6 @@
 # Hero scene
 
-Test recreation of the hero illustration. Not used by the site build.
+Recreation of the hero illustration: a developer at a triple-monitor desk. Not used by the site build.
 
 - `hero.sculta`: the model, as [Sculta](https://github.com/wrong-nebula/sculta) script
 - `hero.glb`: exported model

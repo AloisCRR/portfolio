@@ -21,7 +21,7 @@ def look_at(obj, target):
 
 
 # Orthographic camera, looking along +X +Y from 28 degrees above.
-CENTER = Vector((1.55, 1.35, 1.10))
+CENTER = Vector((1.55, 1.35, 1.03))
 elev = math.radians(28)
 direction = Vector((-math.cos(elev) / math.sqrt(2), -math.cos(elev) / math.sqrt(2), math.sin(elev)))
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
@@ -46,8 +46,8 @@ def area(name, loc, target, power, color, sx, sy=None):
 
 
 # Warm pools under the light bars, soft front fill, cool rim from behind.
-area("bar_1", (0.47, 2.2, 2.54), (0.7, 1.5, 0.9), 15, (1.0, 0.86, 0.74), 0.9, 0.25)
-area("bar_2", (2.12, 2.1, 2.54), (1.8, 1.4, 0.9), 17, (1.0, 0.86, 0.74), 0.9, 0.25)
+area("bar_1", (0.47, 2.2, 2.38), (0.7, 1.5, 0.9), 15, (1.0, 0.86, 0.74), 0.9, 0.25)
+area("bar_2", (2.12, 2.1, 2.38), (1.8, 1.4, 0.9), 17, (1.0, 0.86, 0.74), 0.9, 0.25)
 area("fill", (-1.5, -2.5, 4.0), (1.5, 1.5, 0.6), 160, (0.80, 0.87, 1.0), 3.0)
 area("rim", (4.5, 3.5, 3.5), (1.5, 1.5, 0.8), 90, (0.45, 0.62, 1.0), 2.0)
 
