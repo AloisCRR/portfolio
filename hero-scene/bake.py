@@ -21,8 +21,9 @@ to_camera = add_camera(*HERO_VIEW)
 # name: (parts, pivot, parent). Everything else is static.
 HEAD = ("head", "hair", "beard", "glasses")
 GROUPS = {
-    "body": (("shirt", "sleeves", "neck"), (1.6, 0.62, 0.60), None),
+    "body": (("shirt", "neck"), (1.6, 0.62, 0.60), None),
     "head": (HEAD, (1.6, 0.66, 1.40), "body"),
+    **{f"upper_{s}": ((f"upper_arm_{s}", f"sleeve_{s}"), (x, 0.64, 1.23), None) for s, x in (("l", 1.33), ("r", 1.87))},
     **{f"arm_{s}": ((f"forearm_{s}", f"hand_{s}"), (x, 0.70, 0.985), None) for s, x in (("l", 1.235), ("r", 1.965))},
     **{f"finger_{s}{i}": ((f"finger_{s}{i}",), (b + 0.026 * i, 1.215, 0.995), f"arm_{s}") for s, b in (("l", 1.362), ("r", 1.762)) for i in range(4)},
     **{f"fan_{i}": ((f"fan_{i}",), (0.41, 1.127, 0.138 + 0.152 * i), None) for i in range(3)},
@@ -143,17 +144,31 @@ fingers = [o for o in objects if o.name.startswith("finger")]
 for obj in fingers:
     obj.location += FINGER_LIFT
 
-# Bake a merged copy: one pass over the texture instead of one per part.
-select(objects)
-bpy.ops.object.duplicate()
-bpy.ops.object.join()
-merged = bpy.context.view_layer.objects.active
-for obj in objects:
-    obj.hide_render = True
+
+
+def bake(parts, hide, clear):
+    """Bake a merged copy: one pass over the texture instead of one per part."""
+    select(parts)
+    bpy.ops.object.duplicate()
+    bpy.ops.object.join()
+    merged = bpy.context.view_layer.objects.active
+    merged.hide_render = False
+    for obj in objects:
+        obj.hide_render = obj in parts or obj in hide
+    bpy.ops.object.bake(type="COMBINED", margin=8, margin_type="EXTEND", use_clear=clear)
+    bpy.data.objects.remove(merged)
+
+
+# The arms move, so they must not leave a shadow behind: bake the rest without them first.
+# Parts that slide into each other are baked apart, or their covered ends would be black.
+uppers = [o for o in objects if o.name.startswith("upper_")]
+forearms = [o for o in objects if o.name.startswith(("arm_", "finger_"))]
+rest = [o for o in objects if o not in uppers + forearms]
 scene.cycles.samples = samples
 scene.render.bake.view_from = "ACTIVE_CAMERA"
-bpy.ops.object.bake(type="COMBINED", margin=8, margin_type="EXTEND", use_clear=True)
-bpy.data.objects.remove(merged)
+bake(rest, hide=uppers + forearms, clear=True)
+bake(uppers, hide=[groups["body"], *forearms], clear=False)
+bake(forearms, hide=[groups["body"], *uppers], clear=False)
 for obj in fingers:
     obj.location -= FINGER_LIFT
 

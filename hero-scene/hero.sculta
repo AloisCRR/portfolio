@@ -195,8 +195,10 @@ flipflop_soles = box(0.150, 0.31, 0.028, at=[(1.47, 1.215, 0.024), (1.73, 1.215,
 def strap(cx, side) = limb([(cx + side * 0.067, 1.180, 0.030), (cx + side * 0.063, 1.200, 0.096), (cx, 1.312, 0.098)], 0.022)
 flipflop_straps = strap(1.47, -1) | add(strap(1.47, 1)) | add(strap(1.73, -1)) | add(strap(1.73, 1)) | mat("flipflop", color=(0.95, 0.74, 0.18), roughness=0.7)
 shirt = box(0.40, 0.25, 0.50, at=(1.6, 0.62, 0.83)) | add(box(0.47, 0.27, 0.27, at=(1.6, 0.635, 1.145))) | add(box(0.36, 0.23, 0.05, at=(1.6, 0.64, 1.295))) | mat("shirt", color=(0.13, 0.46, 0.47), roughness=0.85)
-sleeves = limb([(-0.255, 0.635, 1.255), (-0.325, 0.692, 1.075)], 0.155) | add(limb([(0.255, 0.635, 1.255), (0.325, 0.692, 1.075)], 0.155)) | move(1.6, 0, 0) | mat("shirt", color=(0.13, 0.46, 0.47), roughness=0.85)
-upper_arms = limb([(-0.27, 0.64, 1.23), (-0.361, 0.715, 0.985)], 0.084) | add(limb([(0.27, 0.64, 1.23), (0.361, 0.715, 0.985)], 0.084)) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+sleeve_l = limb([(-0.255, 0.635, 1.255), (-0.325, 0.692, 1.075)], 0.155) | move(1.6, 0, 0) | mat("shirt", color=(0.13, 0.46, 0.47), roughness=0.85)
+sleeve_r = limb([(0.255, 0.635, 1.255), (0.325, 0.692, 1.075)], 0.155) | move(1.6, 0, 0) | mat("shirt", color=(0.13, 0.46, 0.47), roughness=0.85)
+upper_arm_l = limb([(-0.27, 0.64, 1.23), (-0.361, 0.715, 0.985)], 0.084) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+upper_arm_r = limb([(0.27, 0.64, 1.23), (0.361, 0.715, 0.985)], 0.084) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
 forearm_l = limb([(-0.387, 0.652, 0.982), (-0.205, 1.12, 1.005)], 0.108) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
 forearm_r = limb([(0.387, 0.652, 0.982), (0.205, 1.12, 1.005)], 0.108) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
 # Hands and fingers are separate parts so the site can animate them.

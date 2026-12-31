@@ -68,14 +68,36 @@ function createHead(head: Object3D) {
 	};
 }
 
-/** Types in bursts with short pauses. Each hand strikes one finger at a time. */
-function createTyping(arms: Object3D[], fingers: Object3D[][]) {
-	const hands = arms.map((arm, side) => ({
-		arm,
-		fingers: fingers[side].map((object) => ({ object, strike: 1 })),
+interface Arm {
+	upper: Object3D;
+	forearm: Object3D;
+	fingers: Object3D[];
+	/** How far the hand may travel from its home position, left (-) to right (+). */
+	range: [number, number];
+}
+
+// Distances in scene units; one key is about 0.05 wide.
+const HAND_FROM_ELBOW = 0.53;
+const ROWS: [number, number] = [-0.03, 0.085];
+
+/**
+ * Types in bursts with short pauses. Each hand strikes one finger at a time and
+ * wanders over its own half of the keyboard, sideways and between the rows.
+ */
+function createTyping(arms: Arm[]) {
+	const hands = arms.map(({ upper, forearm, fingers, range }) => ({
+		upper,
+		forearm,
+		range,
+		fingers: fingers.map((object) => ({ object, strike: 1 })),
+		elbow: forearm.position.clone(),
+		// The upper arm hangs from the shoulder: down and slightly forward.
+		drop: upper.position.y - forearm.position.y,
+		ahead: upper.position.z - forearm.position.z,
 		nextKey: random(0, 0.2),
-		reach: 0,
-		reachTarget: 0,
+		x: 0,
+		row: 0,
+		target: { x: 0, row: 0 },
 		lift: 0,
 	}));
 	let typing = true;
@@ -84,17 +106,23 @@ function createTyping(arms: Object3D[], fingers: Object3D[][]) {
 	return (time: number, dt: number) => {
 		if (time > until) {
 			typing = !typing;
-			until = time + (typing ? random(2.5, 6) : random(0.5, 1.6));
+			until = time + (typing ? random(3, 7) : random(0.5, 1.4));
 		}
 		for (const hand of hands) {
 			if (typing && time > hand.nextKey) {
 				const finger =
 					hand.fingers[Math.floor(Math.random() * hand.fingers.length)];
 				finger.strike = 0;
-				hand.nextKey = time + random(0.09, 0.26);
-				if (Math.random() < 0.35) hand.reachTarget = random(-0.07, 0.07);
+				hand.nextKey = time + random(0.09, 0.24);
+				if (Math.random() < 0.45) {
+					hand.target = { x: random(...hand.range), row: random(...ROWS) };
+					// Travel first, then press.
+					hand.nextKey += Math.abs(hand.target.x - hand.x) * 0.9;
+				}
 			}
-			hand.reach = ease(hand.reach, hand.reachTarget, 9, dt);
+			hand.x = ease(hand.x, hand.target.x, 10, dt);
+			hand.row = ease(hand.row, hand.target.row, 10, dt);
+
 			let pressed = 0;
 			for (const finger of hand.fingers) {
 				// 0 -> 1 over one key press: lift, strike, return.
@@ -103,8 +131,30 @@ function createTyping(arms: Object3D[], fingers: Object3D[][]) {
 				finger.object.rotation.x = wave > 0 ? wave * 0.5 : wave * 0.14;
 				pressed = Math.max(pressed, -wave);
 			}
-			hand.lift = ease(hand.lift, typing ? 0.012 - pressed * 0.012 : 0, 25, dt);
-			hand.arm.rotation.set(hand.lift, hand.reach, 0);
+
+			// The hand rises a little while it travels and dips on a key press.
+			const left = Math.hypot(
+				hand.target.x - hand.x,
+				hand.target.row - hand.row,
+			);
+			const lift = typing ? 0.012 - pressed * 0.012 + left * 0.25 : 0;
+			hand.lift = ease(hand.lift, Math.min(lift, 0.05), 25, dt);
+
+			// Reaching for a higher row swings the upper arm forward; the elbow follows.
+			const swing = hand.row / hand.drop;
+			const up = hand.drop * (1 - Math.cos(swing)) + hand.ahead * Math.sin(swing);
+			hand.upper.rotation.x = swing;
+			hand.forearm.position.set(
+				hand.elbow.x,
+				hand.elbow.y + up,
+				hand.elbow.z - hand.drop * Math.sin(swing),
+			);
+			hand.forearm.rotation.set(
+				hand.lift - up / HAND_FROM_ELBOW,
+				-hand.x / HAND_FROM_ELBOW,
+				0,
+				"YXZ",
+			);
 		}
 	};
 }
@@ -154,12 +204,16 @@ export async function startHeroScene(
 	const bodyY = body.position.y;
 	const fans = [0, 1, 2].map((i) => part(`fan_${i}`));
 	const moveHead = createHead(part("head"));
-	const type = createTyping(
-		[part("arm_l"), part("arm_r")],
-		["l", "r"].map((side) =>
-			[0, 1, 2, 3].map((i) => part(`finger_${side}${i}`)),
-		),
-	);
+	const arm = (side: string, range: [number, number]): Arm => ({
+		upper: part(`upper_${side}`),
+		forearm: part(`arm_${side}`),
+		fingers: [0, 1, 2, 3].map((i) => part(`finger_${side}${i}`)),
+		range,
+	});
+	const type = createTyping([
+		arm("l", [-0.15, 0.08]),
+		arm("r", [-0.08, 0.15]),
+	]);
 
 	let time = 0;
 	let last = 0;
