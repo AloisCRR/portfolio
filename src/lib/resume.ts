@@ -38,6 +38,7 @@ export interface JSONResumeBasics {
 
 export interface JSONResumeWork {
 	name: string;
+	url: string;
 	position: string;
 	location: string;
 	startDate: string;
@@ -78,16 +79,17 @@ export function toJSONResume(resume: Resume): JSONResume {
 			location: resume.location,
 			profiles: resume.links.map(({ name, link }) => ({ network: name, url: link })),
 		},
-		work: resume.work_experience.map(({ resume_work_experience_id: work }) => ({
-			name: work.company,
-			position: work.title,
-			location: work.location,
-			startDate: work.start_date,
-			endDate: work.end_date,
-			summary: work.description,
-			jobDescription: work.job_description ?? null,
-			highlights: work.responsibilities.map(({ description }) => description),
-		})),
+	work: resume.work_experience.map(({ resume_work_experience_id: work }) => ({
+		name: work.company,
+		url: work.website ?? "",
+		position: work.title,
+		location: work.location,
+		startDate: work.start_date,
+		endDate: work.end_date,
+		summary: work.description,
+		jobDescription: work.job_description ?? null,
+		highlights: work.responsibilities.map(({ description }) => description),
+	})),
 		education: resume.education.map(({ resume_education_id: education }) => ({
 			institution: education.institution,
 			location: education.location,

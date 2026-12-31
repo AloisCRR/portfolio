@@ -132,7 +132,17 @@ const contact: ContactItem[] = data
 											{job.name && (
 												<span class="entry-org">
 													{" | "}
-													{job.name}
+													{job.url ? (
+														<a
+															href={job.url}
+															target="_blank"
+															rel="noopener noreferrer"
+														>
+															{job.name}
+														</a>
+													) : (
+														job.name
+													)}
 												</span>
 											)}
 											{job.location && (

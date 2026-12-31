@@ -1,6 +1,6 @@
 :root {
-	--resume-serif: Calibri, Arial, "Segoe UI", Roboto, sans-serif;
-	--resume-sans: Calibri, Arial, "Segoe UI", Roboto, sans-serif;
+	--resume-serif: "Inter Variable", Inter, "Segoe UI", Roboto, Arial, sans-serif;
+	--resume-sans: "Inter Variable", Inter, "Segoe UI", Roboto, Arial, sans-serif;
 	--resume-ink: #111111;
 	--resume-muted: #555555;
 	--resume-rule: #9a9a9a;
@@ -103,7 +103,7 @@ a:hover {
 	margin: 0 0 2.25rem;
 }
 
-.resume-section + .resume-section {
+.resume-section+.resume-section {
 	margin-top: 2.75rem;
 }
 
@@ -217,16 +217,17 @@ a:hover {
 	margin: 0;
 	padding: 0;
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	justify-content: space-between;
-	gap: 1rem 2rem;
+	gap: 1rem 1.5rem;
 }
 
 .skill-group {
 	break-inside: avoid;
 	page-break-inside: avoid;
 	text-align: center;
-	flex: 1 1 10rem;
+	flex: 1 1 0;
+	min-width: 0;
 	margin: 0 0 0.85rem;
 }
 
@@ -316,21 +317,22 @@ a:hover {
 
 @page {
 	size: Letter;
-	margin: 0.5in 0.6in;
+	margin: 0.3in 0.45in;
 }
 
 /* Continuous-length PDF export: same width as Letter, unbounded height. */
 @page resume-continuous {
 	size: 8.5in 200in;
-	margin: 0.5in 0.6in;
+	margin: 0.3in 0.45in;
 }
 
 @page resume-letter {
 	size: Letter;
-	margin: 0.5in 0.6in;
+	margin: 0.3in 0.45in;
 }
 
 @media print {
+
 	*,
 	*::before,
 	*::after {
@@ -342,98 +344,124 @@ a:hover {
 	body {
 		background: #ffffff;
 		color: #111111;
-		font-size: 11pt;
-		line-height: 1.45;
+		font-size: 8.5pt;
+		line-height: 1.3;
 	}
 
 	.resume {
 		max-width: none;
 		margin: 0;
 		padding: 0;
+		/* Pre-layout 95% scale: mirrors the print-dialog setting, no extra pages. */
+		zoom: 0.95;
 	}
 
 	.resume-header {
-		margin-bottom: 0.85rem;
+		margin-bottom: 1.5rem;
 	}
 
 	.resume-name {
-		font-size: 20pt;
+		font-size: 17pt;
 	}
 
 	.resume-label {
-		font-size: 11pt;
-		margin-top: 0.25rem;
+		font-size: 9.5pt;
+		margin-top: 0.15rem;
 	}
 
 	.resume-contact-block {
-		margin-top: 0.6rem;
+		margin-top: 0.35rem;
 	}
 
 	.resume-contact {
-		font-size: 9.5pt;
-		padding: 0.35rem 0;
+		font-size: 8pt;
+		padding: 0.12rem 0;
 	}
 
 	.resume-section {
-		margin-bottom: 0.85rem;
+		margin-bottom: 1.5rem;
 	}
 
 	.resume-section h2 {
-		font-size: 12pt;
-		margin-bottom: 0.5rem;
-		padding-bottom: 0.25rem;
+		font-size: 10pt;
+		margin-bottom: 1rem;
+		padding-bottom: 0.12rem;
 	}
 
-	.resume-section + .resume-section {
-		margin-top: 1rem;
+	.resume-section+.resume-section {
+		margin-top: 0.45rem;
 	}
 
 	.resume-summary {
-		font-size: 11pt;
-	}
-	.resume-entry {
-		margin-bottom: 0.7rem;
-	}
-
-	.entry-heading {
-		margin-bottom: 0.25rem;
-	}
-
-	.entry-title {
-		font-size: 11pt;
-	}
-
-	.entry-dates {
 		font-size: 8.5pt;
 	}
 
+	.resume-entry {
+		margin-bottom: 1rem;
+	}
+
+	.entry-heading {
+		margin-bottom: 0.12rem;
+	}
+
+	.entry-title {
+		font-size: 9pt;
+		font-weight: 700;
+	}
+
+	.entry-dates {
+		font-size: 8pt;
+	}
+
 	.entry-summary {
-		font-size: 11pt;
-		margin-top: 0.3rem;
+		font-size: 9pt;
+		margin-top: 0.2rem;
 	}
 
 	.entry-highlights {
-		font-size: 11pt;
-		line-height: 1.2;
-		margin-top: 0.3rem;
+		font-size: 8.5pt;
+		line-height: 1.25;
+		margin-top: 0.15rem;
 	}
 
 	.entry-highlights li {
-		margin-bottom: 0.8rem;
+		margin-bottom: 0.05rem;
+	}
+
+	/* Paper saver: one running line per group, bold category lead. */
+	.resume-skills {
+		display: block;
 	}
 
 	.skill-group {
-		margin-bottom: 0.45rem;
+		margin-bottom: 0.2rem;
+		text-align: left;
 	}
 
 	.skill-group-name {
-		font-size: 11pt;
-		margin-bottom: 0.2rem;
+		display: inline;
+		font-size: 8.5pt;
+		font-weight: 700;
+		margin-bottom: 0;
+	}
+
+	.skill-group-name::after {
+		content: ": ";
 	}
 
 	.skill-keywords {
-		font-size: 11pt;
-		line-height: 1.45;
+		display: inline;
+		font-size: 8.5pt;
+		line-height: 1.3;
+	}
+
+	.skill-keywords li {
+		display: inline;
+		margin: 0;
+	}
+
+	.skill-keywords li+li::before {
+		content: ", ";
 	}
 
 	a,
@@ -451,7 +479,7 @@ a:hover {
 	}
 
 	h2,
-	li {
+	.resume-entry {
 		break-inside: avoid;
 		page-break-inside: avoid;
 	}
