@@ -1,0 +1,234 @@
+# Hero test scene: a developer at a triple-monitor desk.
+# X = right along the desk, Y = away from the chair, Z = up. Units are arbitrary (about 1 m).
+
+# --- floor -----------------------------------------------------------------
+floor_base = box(3.0, 2.6, 0.10, at=(1.5, 1.3, -0.09)) | bevel(all, 0.015) | mat("floor_edge", color=(0.13, 0.08, 0.07), roughness=0.7)
+# 20 staggered rows; the overhang is trimmed to the floor outline.
+def planks(tone) = box(0.496, 0.127, 0.03, at=[(0.5 * (i % 7) + 0.17 * (floor(i / 7) % 3) - 0.1, 0.065 + 0.13 * floor(i / 7), -0.025) for i in range(140) if floor(3 * rand(i, 4)) == tone]) | intersect(box(3.0, 2.6, 0.2, at=(1.5, 1.3, 0)))
+planks_a = planks(0) | mat("plank_a", color=(0.36, 0.20, 0.16), roughness=0.55)
+planks_b = planks(1) | mat("plank_b", color=(0.31, 0.17, 0.14), roughness=0.55)
+planks_c = planks(2) | mat("plank_c", color=(0.40, 0.23, 0.18), roughness=0.55)
+
+# --- desk ------------------------------------------------------------------
+desk_top = extrude2d([(0.08, 1.2), (3.15, 0.84), (3.15, 2.45), (0.08, 2.45)], 0.81, 0.90) | bevel(all, 0.012) | mat("desk_wood", color=(0.60, 0.46, 0.40), roughness=0.5)
+desk_side = box(0.09, 1.10, 0.80, at=(0.20, 1.82, 0.405)) | bevel(all, 0.01) | mat("desk_paint", color=(0.36, 0.39, 0.47), roughness=0.6)
+desk_back = box(2.3, 0.06, 0.55, at=(1.4, 2.30, 0.53)) | mat("desk_paint", color=(0.36, 0.39, 0.47), roughness=0.6)
+cabinet = box(0.46, 1.42, 0.80, at=(2.74, 1.66, 0.405)) | cut(box(0.36, 0.08, 0.34), at=[(2.74, 0.95, 0.22), (2.74, 0.95, 0.59)]) | mat("cabinet", color=(0.50, 0.52, 0.58), roughness=0.6)
+drawers = box(0.34, 0.04, 0.32, at=[(2.74, 0.975, 0.22), (2.74, 0.975, 0.59)]) | mat("drawer", color=(0.42, 0.44, 0.50), roughness=0.6)
+handles = box(0.09, 0.02, 0.045, at=[(2.74, 0.95, 0.32), (2.74, 0.95, 0.69)]) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.5)
+
+# --- monitors --------------------------------------------------------------
+# Three 16:9 screens, 1.05 x 0.62. Built facing -Y with the lower left corner at
+# the origin, then swung into place.
+def on_left(m) = m | rot(0, 0, 25) | move(0.113, 1.606, 1.42)
+def on_mid(m) = m | move(1.075, 2.05, 1.42)
+def on_right(m) = m | rot(0, 0, -25) | move(2.135, 2.05, 1.42)
+def frame() = box(1.05, 0.045, 0.62, at=(0.525, 0.0225, 0.31)) | bevel(all, 0.008)
+def panel() = box(1.01, 0.006, 0.575, at=(0.525, -0.002, 0.315))
+left_frame = on_left(frame()) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.5)
+mid_frame = on_mid(frame()) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.5)
+right_frame = on_right(frame()) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.5)
+
+# Left: a terminal. Prompt rows get a green arrow and a command, the rest is output.
+left_panel = on_left(panel()) | mat("term_bg", color=(0.03, 0.03, 0.04), roughness=1.0, emissive=(0.055, 0.065, 0.095))
+left_bar = on_left(box(1.01, 0.004, 0.032, at=(0.525, -0.006, 0.586))) | mat("bar", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.2, 0.23, 0.3))
+left_arrows = on_left(box(0.020, 0.003, 0.013, at=[(0.055, -0.007, 0.545 - 0.026 * i) for i in range(19) if rand(i, 7) > 0.68])) | mat("code1", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.35, 0.8, 0.62), emissive_strength=1.3)
+left_cmds = on_left(box(0.052, 0.003, 0.010, at=[(0.115 + 0.062 * (i % 6), -0.007, 0.545 - 0.026 * (i // 6)) for i in range(114) if rand(i // 6, 7) > 0.68 and (i % 6) < 2 + 4 * rand(i // 6, 9)])) | mat("term_cmd", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.9, 0.92, 0.96))
+left_output = on_left(box(0.046, 0.003, 0.009, at=[(0.075 + 0.054 * (i % 16), -0.007, 0.545 - 0.026 * (i // 16)) for i in range(304) if rand(i // 16, 7) <= 0.68 and (i % 16) < 3 + 13 * rand(i // 16, 10) and rand(i, 12) > 0.16])) | mat("term_out", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.42, 0.5, 0.6))
+left_ok = on_left(box(0.030, 0.003, 0.010, at=[(0.960, -0.007, 0.545 - 0.026 * i) for i in range(19) if rand(i, 7) <= 0.68 and rand(i, 14) > 0.35])) | mat("code1", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.35, 0.8, 0.62), emissive_strength=1.3)
+
+# Middle: a code editor. Code is a 22 x 16 grid of tokens; each row has its own indent and length.
+mid_panel = on_mid(panel()) | mat("editor_bg", color=(0.03, 0.03, 0.04), roughness=1.0, emissive=(0.115, 0.13, 0.175))
+mid_sidebar = on_mid(box(0.15, 0.004, 0.51, at=(0.10, -0.006, 0.31))) | mat("sidebar", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.17, 0.19, 0.25))
+mid_tabs = on_mid(box(0.13, 0.004, 0.030, at=[(0.245, -0.006, 0.586), (0.385, -0.006, 0.586)])) | mat("bar", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.2, 0.23, 0.3))
+mid_status = on_mid(box(1.01, 0.004, 0.022, at=(0.525, -0.006, 0.040))) | mat("status", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.16, 0.36, 0.8))
+mid_tree = on_mid(box(0.075, 0.003, 0.008, at=[(0.075 + 0.02 * floor(3 * rand(i, 32)), -0.009, 0.545 - 0.026 * i) for i in range(18) if rand(i, 33) > 0.2])) | mat("tree", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.55, 0.58, 0.64))
+mid_code0 = on_mid(box(0.038, 0.003, 0.0095, at=[(0.23 + 0.03 * floor(4 * rand(i // 16, 32)) + 0.043 * (i % 16), -0.007, 0.545 - 0.0222 * (i // 16)) for i in range(352) if floor(5 * rand(i, 34)) == 0 and (i % 16) < 3 + 11 * rand(i // 16, 35) and rand(i // 16, 37) > 0.12])) | mat("code0", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.45, 0.75, 0.95), emissive_strength=1.3)
+mid_code1 = on_mid(box(0.034, 0.003, 0.0095, at=[(0.23 + 0.03 * floor(4 * rand(i // 16, 32)) + 0.043 * (i % 16), -0.007, 0.545 - 0.0222 * (i // 16)) for i in range(352) if floor(5 * rand(i, 34)) == 1 and (i % 16) < 3 + 11 * rand(i // 16, 35) and rand(i // 16, 37) > 0.12])) | mat("code1", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.35, 0.8, 0.62), emissive_strength=1.3)
+mid_code2 = on_mid(box(0.028, 0.003, 0.0095, at=[(0.23 + 0.03 * floor(4 * rand(i // 16, 32)) + 0.043 * (i % 16), -0.007, 0.545 - 0.0222 * (i // 16)) for i in range(352) if floor(5 * rand(i, 34)) == 2 and (i % 16) < 3 + 11 * rand(i // 16, 35) and rand(i // 16, 37) > 0.12])) | mat("code2", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.88, 0.5, 0.55), emissive_strength=1.3)
+mid_code3 = on_mid(box(0.038, 0.003, 0.0095, at=[(0.23 + 0.03 * floor(4 * rand(i // 16, 32)) + 0.043 * (i % 16), -0.007, 0.545 - 0.0222 * (i // 16)) for i in range(352) if floor(5 * rand(i, 34)) == 3 and (i % 16) < 3 + 11 * rand(i // 16, 35) and rand(i // 16, 37) > 0.12])) | mat("code3", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.9, 0.76, 0.45), emissive_strength=1.3)
+mid_code4 = on_mid(box(0.022, 0.003, 0.0095, at=[(0.23 + 0.03 * floor(4 * rand(i // 16, 32)) + 0.043 * (i % 16), -0.007, 0.545 - 0.0222 * (i // 16)) for i in range(352) if floor(5 * rand(i, 34)) == 4 and (i % 16) < 3 + 11 * rand(i // 16, 35) and rand(i // 16, 37) > 0.12])) | mat("code4", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.78, 0.8, 0.85), emissive_strength=1.3)
+mid_minimap = on_mid(box(0.05, 0.003, 0.004, at=[(0.985 - 0.012 * floor(3 * rand(i, 40)), -0.007, 0.56 - 0.0085 * i) for i in range(44) if rand(i, 41) > 0.25])) | mat("minimap", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.38, 0.44, 0.55))
+
+# Right: an analytics dashboard in a browser.
+right_panel = on_right(panel()) | mat("dash_bg", color=(0.03, 0.03, 0.04), roughness=1.0, emissive=(0.075, 0.1, 0.19))
+right_bar = on_right(box(1.01, 0.004, 0.036, at=(0.525, -0.006, 0.584))) | mat("bar", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.2, 0.23, 0.3))
+right_url = on_right(box(0.50, 0.003, 0.018, at=(0.46, -0.009, 0.584))) | mat("url", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.4, 0.45, 0.56))
+right_dot_r = on_right(box(0.014, 0.003, 0.014, at=(0.045, -0.009, 0.584))) | mat("dot_r", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.95, 0.35, 0.33))
+right_dot_y = on_right(box(0.014, 0.003, 0.014, at=(0.069, -0.009, 0.584))) | mat("dot_y", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.95, 0.75, 0.3))
+right_dot_g = on_right(box(0.014, 0.003, 0.014, at=(0.093, -0.009, 0.584))) | mat("dot_g", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.35, 0.8, 0.42))
+right_cards = on_right(box(0.29, 0.004, 0.10, at=[(0.185, -0.006, 0.495), (0.505, -0.006, 0.495), (0.825, -0.006, 0.495)]) | add(box(0.61, 0.004, 0.36, at=(0.345, -0.006, 0.245))) | add(box(0.29, 0.004, 0.36, at=(0.825, -0.006, 0.245)))) | mat("card", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.13, 0.17, 0.3))
+right_labels = on_right(box(0.10, 0.003, 0.010, at=[(0.105, -0.009, 0.522), (0.425, -0.009, 0.522), (0.745, -0.009, 0.522), (0.115, -0.009, 0.398), (0.745, -0.009, 0.398)])) | mat("term_out", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.42, 0.5, 0.6))
+right_kpi0 = on_right(box(0.13, 0.003, 0.028, at=(0.12, -0.009, 0.482))) | mat("code0", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.45, 0.75, 0.95), emissive_strength=1.3)
+right_kpi1 = on_right(box(0.13, 0.003, 0.028, at=(0.44, -0.009, 0.482))) | mat("code1", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.35, 0.8, 0.62), emissive_strength=1.3)
+right_kpi2 = on_right(box(0.13, 0.003, 0.028, at=(0.76, -0.009, 0.482))) | mat("code3", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.9, 0.76, 0.45), emissive_strength=1.3)
+right_bars = on_right(box(0.034, 0.003, 0.07, at=(0.085, -0.009, 0.1200)) | add(box(0.034, 0.003, 0.1, at=(0.142, -0.009, 0.1350))) | add(box(0.034, 0.003, 0.085, at=(0.199, -0.009, 0.1275))) | add(box(0.034, 0.003, 0.13, at=(0.256, -0.009, 0.1500))) | add(box(0.034, 0.003, 0.12, at=(0.313, -0.009, 0.1450))) | add(box(0.034, 0.003, 0.17, at=(0.370, -0.009, 0.1700))) | add(box(0.034, 0.003, 0.15, at=(0.427, -0.009, 0.1600))) | add(box(0.034, 0.003, 0.21, at=(0.484, -0.009, 0.1900))) | add(box(0.034, 0.003, 0.19, at=(0.541, -0.009, 0.1800))) | add(box(0.034, 0.003, 0.25, at=(0.598, -0.009, 0.2100)))) | mat("bars", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.25, 0.5, 1.0), emissive_strength=1.3)
+right_donut_a = on_right(arc_tube(center=(0.825, -0.007, 0.265), rx=0.082, rz=0.082, start=-80, end=140, r=0.013)) | mat("bars", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.25, 0.5, 1.0), emissive_strength=1.3)
+right_donut_b = on_right(arc_tube(center=(0.825, -0.007, 0.265), rx=0.082, rz=0.082, start=152, end=268, r=0.013)) | mat("violet", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.65, 0.42, 0.98), emissive_strength=1.3)
+right_legend = on_right(box(0.16, 0.003, 0.010, at=[(0.825, -0.009, 0.125), (0.825, -0.009, 0.100)])) | mat("term_out", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.42, 0.5, 0.6))
+
+# --- triple monitor arm ----------------------------------------------------
+# One gas-spring arm clamped to the back edge of the desk. It carries a flat
+# crossbar behind the screens, hinged once per side, with a VESA mount for each.
+def limb(pts, w) = sweep([(-w / 2, -w / 2), (w / 2, -w / 2), (w / 2, w / 2), (-w / 2, w / 2)], pts)
+def vesa() = box(0.15, 0.022, 0.15, at=(0.525, 0.055, 0.31)) | add(box(0.07, 0.04, 0.09, at=(0.525, 0.080, 0.31)))
+def bar_wing() = box(0.60, 0.024, 0.085, at=(0, 0.110, 0.31))
+bar_left = on_left(bar_wing() | move(0.76, 0, 0)) | mat("arm", color=(0.10, 0.105, 0.115), roughness=0.42)
+bar_right = on_right(bar_wing() | move(0.29, 0, 0)) | mat("arm", color=(0.10, 0.105, 0.115), roughness=0.42)
+bar_mid = on_mid(box(1.14, 0.024, 0.085, at=(0.525, 0.110, 0.31))) | mat("arm", color=(0.10, 0.105, 0.115), roughness=0.42)
+bar_hinges = cyl(0.022, 0.11, segs=20, at=[(1.030, 2.166, 1.73), (2.170, 2.166, 1.73)]) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+vesa_left = on_left(vesa()) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+vesa_mid = on_mid(vesa()) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+vesa_right = on_right(vesa()) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+arm_clamp = box(0.17, 0.15, 0.035, at=(1.85, 2.385, 0.917)) | add(box(0.12, 0.035, 0.24, at=(1.85, 2.468, 0.82))) | add(box(0.12, 0.12, 0.025, at=(1.85, 2.42, 0.735))) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+arm_screw = cyl(0.014, 0.12, segs=12, at=(1.85, 2.40, 0.69)) | add(cyl(0.035, 0.02, segs=20, at=(1.85, 2.40, 0.63))) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+arm_post = cyl(0.042, 0.12, segs=24, at=(1.85, 2.385, 0.985)) | mat("arm", color=(0.10, 0.105, 0.115), roughness=0.42)
+arm_lower = limb([(1.85, 2.385, 1.03), (1.97, 2.44, 1.32), (2.00, 2.45, 1.64)], 0.075) | mat("arm", color=(0.10, 0.105, 0.115), roughness=0.42)
+arm_elbow = cyl(0.050, 0.13, segs=24, at=(2.00, 2.45, 1.69)) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+arm_upper = limb([(2.00, 2.45, 1.715), (1.62, 2.25, 1.735)], 0.085) | mat("arm", color=(0.10, 0.105, 0.115), roughness=0.42)
+arm_head = cyl(0.040, 0.13, segs=24, at=(1.60, 2.235, 1.73)) | add(box(0.09, 0.08, 0.07, at=(1.60, 2.20, 1.73))) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+
+# --- cables ----------------------------------------------------------------
+cable_loops = tube(bezier([(1.52, 2.17, 1.62), (1.46, 2.24, 1.02), (1.72, 2.30, 1.02), (1.90, 2.40, 1.36)], segs=24), r=0.011) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+cable_loops2 = tube(bezier([(1.36, 2.17, 1.62), (1.38, 2.26, 0.90), (1.74, 2.32, 0.96), (1.92, 2.41, 1.42)], segs=24), r=0.011) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+cable_keyboard = tube(bezier([(1.42, 1.51, 0.915), (1.36, 1.80, 0.915), (1.72, 1.86, 0.915), (1.50, 2.44, 0.915)], segs=28) + [(1.50, 2.468, 0.905), (1.50, 2.472, 0.50)], r=0.010) | mat("cable_blue", color=(0.16, 0.38, 0.80), roughness=0.6)
+cable_lamp = tube(bezier([(0.24, 1.86, 0.912), (0.42, 2.00, 0.912), (0.62, 2.10, 0.912), (0.66, 2.46, 0.912)], segs=24), r=0.009) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+cable_pc = tube(bezier([(0.37, 1.62, 0.42), (0.35, 1.95, 0.20), (0.53, 2.10, 0.30), (0.59, 2.25, 0.60)], segs=24), r=0.012) | mat("arm_dark", color=(0.055, 0.058, 0.065), roughness=0.5)
+
+# --- light bars ------------------------------------------------------------
+light_bars = box(0.95, 0.26, 0.13, at=[(0.47, 2.37, 2.50), (2.12, 2.28, 2.50)]) | bevel(all, 0.025) | mat("light_body", color=(0.17, 0.22, 0.29), roughness=0.6)
+light_tubes = box(0.88, 0.20, 0.03, at=[(0.47, 2.35, 2.428), (2.12, 2.26, 2.428)]) | mat("tube", color=(1, 1, 1), emissive=(1.0, 0.95, 0.88), emissive_strength=6)
+
+# --- props -----------------------------------------------------------------
+keyboard = box(0.82, 0.30, 0.035, at=(1.6, 1.37, 0.92)) | bevel(all, 0.008) | mat("kb_body", color=(0.20, 0.22, 0.25), roughness=0.6)
+keys = box(0.044, 0.044, 0.026, at=[(1.236 + 0.052 * (i % 15), 1.266 + 0.052 * (i // 15), 0.948) for i in range(75)]) | mat("keycap", color=(0.09, 0.10, 0.12), roughness=0.6)
+mousepad = box(0.36, 0.34, 0.012, at=(2.27, 1.33, 0.908)) | mat("navy", color=(0.10, 0.18, 0.32), roughness=0.7)
+mouse = box(0.085, 0.14, 0.045, at=(2.25, 1.32, 0.935)) | bevel(all, 0.014) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.5)
+def mug(x, y) = cyl(0.085, 0.18, segs=24, at=(x, y, 0.992)) | cut(cyl(0.070, 0.16, segs=24, at=(x, y, 1.02))) | add(arc_tube(center=(x - 0.075, y, 0.99), rx=0.065, rz=0.055, start=90, end=270, r=0.014))
+mug_a = mug(0.62, 1.38) | mat("ceramic", color=(0.86, 0.85, 0.84), roughness=0.35)
+mug_b = mug(0, 0) | rot(0, 0, 180) | move(2.98, 1.52, 0) | mat("mug_blue", color=(0.20, 0.38, 0.70), roughness=0.4)
+mug_b_lid = cyl(0.09, 0.03, at=(2.98, 1.52, 1.09)) | mat("ceramic", color=(0.86, 0.85, 0.84), roughness=0.35)
+coffee = cyl(0.0695, 0.10, segs=24, at=(0.62, 1.38, 0.995)) | mat("coffee", color=(0.25, 0.12, 0.07), roughness=0.2)
+cup = cone(0.075, 0.095, 0.20) | move(0.82, 1.68, 1.002) | mat("ceramic", color=(0.86, 0.85, 0.84), roughness=0.35)
+cup_sleeve = cone(0.085, 0.096, 0.09) | move(0.82, 1.68, 1.0) | mat("sleeve", color=(0.36, 0.21, 0.14), roughness=0.8)
+cup_lid = cyl(0.103, 0.03, at=(0.82, 1.68, 1.115)) | mat("ceramic", color=(0.86, 0.85, 0.84), roughness=0.35)
+notebook = box(0.30, 0.36, 0.045, at=(0.36, 1.50, 0.925)) | bevel(all, 0.006) | mat("navy", color=(0.10, 0.18, 0.32), roughness=0.7)
+pen = box(0.02, 0.22, 0.02, at=(0, 0, 0)) | rot(0, 0, 35) | move(0.35, 1.52, 0.958) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.5)
+books = box(0.40, 0.32, 0.06, at=[(0.32, 2.25, 0.932), (0.29, 2.27, 0.996), (0.33, 2.24, 1.06)]) | mat("navy", color=(0.10, 0.18, 0.32), roughness=0.7)
+
+# Desk lamp
+lamp_base = cyl(0.085, 0.025, at=(0.24, 1.80, 0.912)) | bevel(top_rim, 0.006) | mat("lamp", color=(0.85, 0.62, 0.26), roughness=0.4)
+lamp_arm = tube([(0.24, 1.80, 0.92), (0.20, 1.90, 1.17), (0.38, 1.62, 1.31)], r=0.012) | mat("lamp", color=(0.85, 0.62, 0.26), roughness=0.4)
+lamp_shade = cone(0.095, 0.035, 0.11, segs=24) | rot(0, 12, 0) | move(0.39, 1.60, 1.27) | mat("lamp", color=(0.85, 0.62, 0.26), roughness=0.4)
+lamp_bulb = cyl(0.080, 0.012, segs=24) | rot(0, 12, 0) | move(0.378, 1.60, 1.211) | mat("bulb", color=(1, 1, 1), emissive=(1.0, 0.82, 0.55), emissive_strength=5)
+
+# Plant: two rings of arching, tapered leaves
+plant_pot = cone(0.062, 0.085, 0.14, segs=20) | move(2.93, 1.14, 0.972) | mat("pot", color=(0.86, 0.84, 0.80), roughness=0.6)
+plant_soil = cyl(0.074, 0.01, segs=20, at=(2.93, 1.14, 1.045)) | mat("coffee", color=(0.25, 0.12, 0.07), roughness=0.8)
+def leaf(reach, top, w) = sweep([(-w / 2, -0.005), (w / 2, -0.005), (w / 2, 0.005), (-w / 2, 0.005)], bezier([(0.015, 0, 0), (reach * 0.3, 0, top * 1.3), (reach, 0, top * 0.7)], segs=8), scale_end=0.15, up=(0, 0, 1))
+plant_low = leaf(0.20, 0.15, 0.045) | radial(8) | move(2.93, 1.14, 1.045) | mat("leaf", color=(0.20, 0.42, 0.22), roughness=0.6)
+plant_high = leaf(0.12, 0.27, 0.042) | radial(6) | rot(0, 0, 20) | move(2.93, 1.14, 1.045) | mat("leaf_light", color=(0.36, 0.60, 0.30), roughness=0.6)
+
+# Back right corner: books between wooden ends, headphones on a stand, control panel
+book_ends = box(0.022, 0.16, 0.15, at=[(2.700, 2.27, 0.975), (3.000, 2.27, 0.975)]) | mat("bamboo", color=(0.72, 0.50, 0.28), roughness=0.5)
+book_red = box(0.055, 0.17, 0.24, at=(2.742, 2.27, 1.02)) | mat("book_red", color=(0.62, 0.16, 0.16), roughness=0.7)
+book_green = box(0.042, 0.16, 0.21, at=(2.793, 2.27, 1.005)) | mat("book_green", color=(0.24, 0.45, 0.33), roughness=0.7)
+book_gold = box(0.060, 0.17, 0.25, at=(2.846, 2.27, 1.025)) | mat("book_gold", color=(0.82, 0.60, 0.24), roughness=0.7)
+book_navy = box(0.048, 0.16, 0.22, at=(2.902, 2.27, 1.01)) | mat("chair_blue", color=(0.15, 0.28, 0.50), roughness=0.75)
+book_cream = box(0.055, 0.17, 0.235, at=(2.956, 2.27, 1.0175)) | mat("pot", color=(0.86, 0.84, 0.80), roughness=0.6)
+book_labels = box(0.030, 0.006, 0.05, at=[(2.742, 2.184, 1.07), (2.846, 2.184, 1.08), (2.956, 2.184, 1.06)]) | mat("shoe", color=(0.78, 0.79, 0.82), roughness=0.6)
+def at_stand(m) = m | rot(0, 0, -45) | move(2.88, 1.82, 0.90)
+hp_stand = at_stand(cyl(0.070, 0.018, at=(0, 0, 0.009)) | add(cyl(0.012, 0.32, segs=16, at=(0, 0, 0.17))) | add(box(0.07, 0.05, 0.022, at=(0, 0, 0.325)))) | mat("bamboo", color=(0.72, 0.50, 0.28), roughness=0.5)
+hp_band = at_stand(arc_tube(center=(0, 0, 0.25), rx=0.098, rz=0.100, start=0, end=180, r=0.014)) | mat("hp", color=(0.80, 0.82, 0.86), roughness=0.45)
+hp_cups = at_stand(cyl(0.056, 0.030, segs=24, axis=x, at=[(-0.106, 0, 0.215), (0.106, 0, 0.215)])) | mat("hp", color=(0.80, 0.82, 0.86), roughness=0.45)
+hp_pads = at_stand(cyl(0.050, 0.028, segs=24, axis=x, at=[(-0.078, 0, 0.215), (0.078, 0, 0.215)])) | mat("gpu", color=(0.20, 0.21, 0.24), roughness=0.8)
+def at_deck(m) = m | rot(12, 0, 0) | rot(0, 0, -20) | move(2.14, 1.92, 0.945)
+deck_body = at_deck(box(0.34, 0.24, 0.045)) | mat("kb_body", color=(0.20, 0.22, 0.25), roughness=0.6)
+deck_foot = box(0.30, 0.10, 0.05, at=(0, 0.05, 0)) | rot(0, 0, -20) | move(2.14, 1.92, 0.925) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.7)
+def pads(tone) = box(0.034, 0.034, 0.014, at=[(-0.135 + 0.044 * (i % 4), -0.075 + 0.048 * (i // 4), 0.027) for i in range(16) if floor(4 * rand(i, 51)) == tone])
+deck_pads_a = at_deck(pads(0)) | mat("pad_a", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.10, 0.42, 1.0), emissive_strength=1.3)
+deck_pads_b = at_deck(pads(1)) | mat("pad_b", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.15, 0.75, 0.45), emissive_strength=1.3)
+deck_pads_c = at_deck(pads(2)) | mat("pad_c", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.95, 0.25, 0.25), emissive_strength=1.3)
+deck_pads_d = at_deck(pads(3)) | mat("pad_d", color=(0.36, 0.39, 0.45), roughness=0.6)
+deck_slots = at_deck(box(0.010, 0.18, 0.004, at=[(0.060, 0, 0.0235), (0.098, 0, 0.0235), (0.136, 0, 0.0235)])) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.7)
+deck_faders = at_deck(box(0.028, 0.020, 0.018, at=[(0.060, 0.04, 0.032), (0.098, -0.03, 0.032), (0.136, 0.01, 0.032)])) | mat("hp", color=(0.80, 0.82, 0.86), roughness=0.45)
+
+# Rug under the chair
+rug = box(1.50, 0.98, 0.018, at=(1.62, 0.58, 0.000)) | bevel(vertical, 0.03) | mat("rug", color=(0.20, 0.26, 0.40), roughness=0.95)
+rug_border = box(1.38, 0.86, 0.004, at=(1.62, 0.58, 0.010)) | cut(box(1.34, 0.82, 0.02, at=(1.62, 0.58, 0.010))) | mat("rug_line", color=(0.62, 0.66, 0.74), roughness=0.95)
+
+# --- PC --------------------------------------------------------------------
+# Open case with the glass side facing the camera.
+pc_case = box(0.24, 0.48, 0.52, at=(0.98, 1.38, 0.29)) | cut(box(0.24, 0.44, 0.47, at=(0.95, 1.38, 0.29))) | move(-0.57, 0, 0) | mat("pc", color=(0.10, 0.11, 0.13), roughness=0.75)
+pc_feet = box(0.05, 0.06, 0.03, at=[(0.90, 1.19, 0.015), (1.06, 1.19, 0.015), (0.90, 1.57, 0.015), (1.06, 1.57, 0.015)]) | move(-0.57, 0, 0) | mat("pc", color=(0.10, 0.11, 0.13), roughness=0.75)
+pc_shroud = box(0.19, 0.438, 0.09, at=(0.975, 1.38, 0.105)) | move(-0.57, 0, 0) | mat("pc_mid", color=(0.17, 0.19, 0.23), roughness=0.5)
+pc_board = box(0.012, 0.36, 0.33, at=(1.062, 1.40, 0.335)) | move(-0.57, 0, 0) | mat("board", color=(0.07, 0.13, 0.17), roughness=0.6)
+pc_gpu = box(0.13, 0.32, 0.055, at=(0.985, 1.41, 0.235)) | move(-0.57, 0, 0) | mat("gpu", color=(0.50, 0.53, 0.58), roughness=0.4)
+pc_gpu_strip = box(0.006, 0.24, 0.012, at=(0.917, 1.41, 0.235)) | move(-0.57, 0, 0) | mat("rgb_blue", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.1, 0.42, 1.0), emissive_strength=1.8)
+pc_ram = box(0.035, 0.014, 0.12, at=[(1.04, 1.27 + 0.030 * i, 0.40) for i in range(4)]) | move(-0.57, 0, 0) | mat("rgb_violet", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.5, 0.18, 1.0), emissive_strength=1.8)
+pc_cooler = cyl(0.050, 0.04, segs=24, axis=x, at=(1.03, 1.47, 0.40)) | move(-0.57, 0, 0) | mat("pc_mid", color=(0.17, 0.19, 0.23), roughness=0.5)
+pc_cooler_ring = torus(0.046, 0.007, segs=24, rings=8) | rot(0, 90, 0) | move(1.008, 1.47, 0.40) | move(-0.57, 0, 0) | mat("rgb_blue", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.1, 0.42, 1.0), emissive_strength=1.8)
+pc_glass = box(0.005, 0.46, 0.50, at=(0.857, 1.38, 0.29)) | move(-0.57, 0, 0) | mat("glass", color=(0.55, 0.62, 0.75), roughness=0.05, alpha=0.12)
+pc_front = box(0.20, 0.012, 0.48, at=(0.98, 1.136, 0.29)) | move(-0.57, 0, 0) | mat("pc_mid", color=(0.17, 0.19, 0.23), roughness=0.5)
+pc_fans = torus(0.064, 0.007, segs=28, rings=8) | rot(90, 0, 0) | add(cyl(0.020, 0.012, segs=16, axis=y)) | array(3, (0, 0, 0.152)) | move(0.98, 1.128, 0.138) | move(-0.57, 0, 0) | mat("rgb_blue", color=(0.03, 0.03, 0.04), roughness=0.5, emissive=(0.1, 0.42, 1.0), emissive_strength=1.8)
+fan_0 = box(0.016, 0.008, 0.050, at=(0, 0, 0.034)) | radial(5, axis=y) | move(0.41, 1.127, 0.138) | mat("fan_blade", color=(0.42, 0.50, 0.66), roughness=0.5)
+fan_1 = box(0.016, 0.008, 0.050, at=(0, 0, 0.034)) | radial(5, axis=y) | move(0.41, 1.127, 0.290) | mat("fan_blade", color=(0.42, 0.50, 0.66), roughness=0.5)
+fan_2 = box(0.016, 0.008, 0.050, at=(0, 0, 0.034)) | radial(5, axis=y) | move(0.41, 1.127, 0.442) | mat("fan_blade", color=(0.42, 0.50, 0.66), roughness=0.5)
+
+# --- chair (centred on x = 1.6, y = 0.66) ----------------------------------
+chair_star = box(0.34, 0.06, 0.05, at=(0.17, 0, 0.12)) | radial(5) | rot(0, 0, 18) | move(1.6, 0.66, 0) | mat("chair_frame", color=(0.13, 0.15, 0.18), roughness=0.5)
+chair_casters = box(0.07, 0.06, 0.09, at=(0.32, 0, 0.05)) | radial(5) | rot(0, 0, 18) | move(1.6, 0.66, 0) | mat("black", color=(0.06, 0.06, 0.07), roughness=0.5)
+chair_post = cyl(0.04, 0.36, segs=16, at=(1.6, 0.66, 0.30)) | mat("chair_frame", color=(0.13, 0.15, 0.18), roughness=0.5)
+chair_seat = box(0.56, 0.54, 0.09, at=(1.6, 0.68, 0.515)) | bevel(all, 0.02) | mat("chair_blue", color=(0.15, 0.28, 0.50), roughness=0.75)
+chair_back = box(0.50, 0.08, 0.56, at=(1.6, 0.40, 0.90)) | bevel(all, 0.02) | mat("chair_blue", color=(0.15, 0.28, 0.50), roughness=0.75)
+chair_shell = box(0.36, 0.04, 0.40, at=(1.6, 0.35, 0.90)) | bevel(all, 0.012) | mat("chair_blue_dark", color=(0.11, 0.21, 0.39), roughness=0.75)
+chair_spine = box(0.10, 0.05, 0.50, at=(1.6, 0.32, 0.66)) | add(box(0.10, 0.30, 0.05, at=(1.6, 0.44, 0.44))) | mat("chair_frame", color=(0.13, 0.15, 0.18), roughness=0.5)
+chair_arms = box(0.07, 0.34, 0.04, at=[(1.27, 0.66, 0.80), (1.93, 0.66, 0.80)]) | add(box(0.05, 0.07, 0.30, at=[(1.27, 0.62, 0.64), (1.93, 0.62, 0.64)])) | add(box(0.70, 0.07, 0.04, at=(1.6, 0.62, 0.47))) | mat("chair_frame", color=(0.13, 0.15, 0.18), roughness=0.5)
+
+# --- person ----------------------------------------------------------------
+# Limbs are built around x = 0 facing +Y, then moved to the chair.
+legs = limb([(-0.12, 0.80, 0.650), (-0.13, 1.15, 0.650), (-0.13, 1.12, 0.06)], 0.105) | add(limb([(0.12, 0.80, 0.650), (0.13, 1.15, 0.650), (0.13, 1.12, 0.06)], 0.105)) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+shorts = limb([(-0.115, 0.56, 0.655), (-0.128, 1.03, 0.655)], 0.19) | add(limb([(0.115, 0.56, 0.655), (0.128, 1.03, 0.655)], 0.19)) | add(box(0.41, 0.26, 0.19, at=(0, 0.63, 0.655))) | move(1.6, 0, 0) | mat("shorts", color=(0.72, 0.65, 0.52), roughness=0.85)
+# Flip flops: sole, bare foot with toes, and a V strap
+feet = box(0.116, 0.27, 0.055, at=[(1.47, 1.185, 0.064), (1.73, 1.185, 0.064)]) | add(box(0.018, 0.04, 0.032, at=[(1.428 + 0.021 * (i % 5) + 0.26 * (i // 5), 1.335, 0.053) for i in range(10)])) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+flipflop_soles = box(0.150, 0.31, 0.028, at=[(1.47, 1.215, 0.024), (1.73, 1.215, 0.024)]) | bevel(vertical, 0.03) | mat("flipflop", color=(0.95, 0.74, 0.18), roughness=0.7)
+def strap(cx, side) = limb([(cx + side * 0.067, 1.180, 0.030), (cx + side * 0.063, 1.200, 0.096), (cx, 1.312, 0.098)], 0.022)
+flipflop_straps = strap(1.47, -1) | add(strap(1.47, 1)) | add(strap(1.73, -1)) | add(strap(1.73, 1)) | mat("flipflop", color=(0.95, 0.74, 0.18), roughness=0.7)
+shirt = box(0.40, 0.25, 0.50, at=(1.6, 0.62, 0.83)) | add(box(0.47, 0.27, 0.27, at=(1.6, 0.635, 1.145))) | add(box(0.36, 0.23, 0.05, at=(1.6, 0.64, 1.295))) | mat("shirt", color=(0.13, 0.46, 0.47), roughness=0.85)
+sleeve_l = limb([(-0.255, 0.635, 1.255), (-0.325, 0.692, 1.075)], 0.155) | move(1.6, 0, 0) | mat("shirt", color=(0.13, 0.46, 0.47), roughness=0.85)
+sleeve_r = limb([(0.255, 0.635, 1.255), (0.325, 0.692, 1.075)], 0.155) | move(1.6, 0, 0) | mat("shirt", color=(0.13, 0.46, 0.47), roughness=0.85)
+upper_arm_l = limb([(-0.27, 0.64, 1.23), (-0.361, 0.715, 0.985)], 0.084) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+upper_arm_r = limb([(0.27, 0.64, 1.23), (0.361, 0.715, 0.985)], 0.084) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+forearm_l = limb([(-0.387, 0.652, 0.982), (-0.205, 1.12, 1.005)], 0.108) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+forearm_r = limb([(0.387, 0.652, 0.982), (0.205, 1.12, 1.005)], 0.108) | move(1.6, 0, 0) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+# Hands and fingers are separate parts so the site can animate them.
+def hand(cx, thumb) = box(0.10, 0.14, 0.055, at=(cx, 1.17, 1.005)) | add(box(0.05, 0.03, 0.03, at=(thumb, 1.19, 0.99)))
+def finger(x) = box(0.021, 0.10, 0.028, at=(x, 1.260, 0.990))
+hand_l = hand(1.40, 1.465) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+hand_r = hand(1.80, 1.735) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+finger_l0 = finger(1.362) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+finger_l1 = finger(1.388) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+finger_l2 = finger(1.414) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+finger_l3 = finger(1.440) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+finger_r0 = finger(1.762) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+finger_r1 = finger(1.788) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+finger_r2 = finger(1.814) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+finger_r3 = finger(1.840) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+neck = box(0.15, 0.14, 0.14, at=(1.6, 0.66, 1.36)) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+head = box(0.32, 0.32, 0.34, at=(1.6, 0.69, 1.56)) | bevel(all, 0.012) | add(box(0.03, 0.06, 0.09, at=[(1.43, 0.70, 1.55), (1.77, 0.70, 1.55)])) | add(box(0.05, 0.05, 0.07, at=(1.6, 0.86, 1.54))) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("skin", color=(0.64, 0.43, 0.31), roughness=0.6)
+# Hair: black and straight, combed diagonally to the back right (+X, -Y).
+# A solid base, then rows of strands clipped to the head's outline.
+hair = box(0.36, 0.355, 0.12, at=(1.6, 0.687, 1.72)) | add(box(0.35, 0.10, 0.23, at=(1.6, 0.553, 1.585))) | add(box(0.26, 0.07, 0.05, at=(1.6, 0.548, 1.45))) | add(box(0.345, 0.12, 0.10, at=(1.6, 0.63, 1.62))) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("hair", color=(0.055, 0.050, 0.052), roughness=0.85)
+def top_strands(k0, lift) = box(0.80, 0.034, 0.10, at=[(0, 0.032 * k, lift - 0.0006 * k * k + 0.008 * rand(k + 9, 3)) for k in range(k0, 8, 2)]) | rot(0, 4, 0) | rot(0, 0, -60) | move(1.6, 0.69, 1.775) | intersect(box(0.374, 0.372, 0.14, at=(1.6, 0.687, 1.785)))
+def back_strands(k0, out) = box(0.040, 0.03, 0.60, at=[(0.041 * k, 0, 0) for k in range(k0, 11, 2)]) | rot(0, -38, 0) | move(1.6, 0.502 - out, 1.60) | intersect(box(0.352, 0.08, 0.25, at=(1.6, 0.50, 1.602)))
+def side_strands(k0, out) = box(0.36 + 2 * out, 0.60, 0.030, at=[(0, 0, 0.031 * k) for k in range(k0, 9, 2)]) | rot(24, 0, 0) | move(1.6, 0.66, 1.66) | intersect(box(0.40, 0.165, 0.17, at=(1.6, 0.60, 1.655)) | add(box(0.40, 0.33, 0.10, at=(1.6, 0.69, 1.695))))
+hair_top_a = top_strands(-8, 0.004) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("hair", color=(0.055, 0.050, 0.052), roughness=0.85)
+hair_top_b = top_strands(-7, -0.004) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("hair_light", color=(0.090, 0.082, 0.084), roughness=0.8)
+hair_back_a = back_strands(-10, 0.004) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("hair", color=(0.055, 0.050, 0.052), roughness=0.85)
+hair_back_b = back_strands(-9, 0) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("hair_light", color=(0.090, 0.082, 0.084), roughness=0.8)
+hair_side_a = side_strands(-8, 0.004) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("hair", color=(0.055, 0.050, 0.052), roughness=0.85)
+hair_side_b = side_strands(-7, 0) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("hair_light", color=(0.090, 0.082, 0.084), roughness=0.8)
+# Short beard: jaw and chin, a strip up to the hair in front of the ears, moustache.
+beard = box(0.334, 0.235, 0.075, at=(1.6, 0.740, 1.422)) | add(box(0.334, 0.150, 0.030, at=(1.6, 0.725, 1.472))) | add(box(0.334, 0.085, 0.030, at=(1.6, 0.735, 1.500))) | add(box(0.334, 0.060, 0.12, at=(1.6, 0.738, 1.570))) | add(box(0.17, 0.02, 0.05, at=(1.6, 0.848, 1.480))) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("beard", color=(0.095, 0.072, 0.064), roughness=0.95)
+# Glasses: two square rims, a bridge and the temples back to the ears.
+glasses = box(0.165, 0.020, 0.115, at=[(1.508, 0.874, 1.585), (1.692, 0.874, 1.585)]) | cut(box(0.127, 0.06, 0.077), at=[(1.508, 0.874, 1.585), (1.692, 0.874, 1.585)]) | add(box(0.03, 0.018, 0.018, at=(1.6, 0.874, 1.605))) | add(box(0.018, 0.19, 0.026, at=[(1.409, 0.784, 1.605), (1.791, 0.784, 1.605)])) | move(-1.6, -0.68, -1.42) | scale(1.14, 1.14, 1.14) | rot(0, 0, 22) | move(1.6, 0.69, 1.41) | mat("glasses", color=(0.03, 0.03, 0.035), roughness=0.3)

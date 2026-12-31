@@ -11,7 +11,6 @@ const resumeSelection = `
     summary
     target_job_description
     location
-    profile_image
     links {
       id
       name

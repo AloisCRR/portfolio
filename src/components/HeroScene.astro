@@ -1,0 +1,62 @@
+---
+import { Image } from "astro:assets";
+import poster from "../assets/hero/poster.png";
+import modelUrl from "../assets/hero/scene.glb?url";
+import textureUrl from "../assets/hero/scene.webp?url";
+
+interface Props {
+  class?: string;
+  alt: string;
+}
+
+const { class: className = "", alt } = Astro.props;
+---
+
+<!-- The still image shows first, and stays if 3D or motion is not available. -->
+<hero-scene
+  class={`relative block aspect-square w-full max-w-[500px] ${className}`}
+  data-model={modelUrl}
+  data-texture={textureUrl}
+>
+  <Image
+    src={poster}
+    alt={alt}
+    width={500}
+    height={500}
+    densities={[1, 2]}
+    loading="eager"
+    class="h-full w-full transition-opacity duration-500"
+  />
+  <canvas
+    aria-hidden="true"
+    class="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-500"
+  ></canvas>
+</hero-scene>
+
+<script>
+  class HeroScene extends HTMLElement {
+    connectedCallback() {
+      const { model, texture } = this.dataset;
+      const canvas = this.querySelector("canvas");
+      const image = this.querySelector("img");
+      if (!model || !texture || !canvas || !image) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const start = async () => {
+        try {
+          // Three.js is only downloaded here, after the page has loaded.
+          const { startHeroScene } = await import("../scripts/heroScene");
+          await startHeroScene(this, canvas, model, texture);
+          canvas.classList.remove("opacity-0");
+          image.classList.add("opacity-0");
+          this.dataset.ready = "true";
+        } catch (error) {
+          console.warn("Hero animation unavailable, keeping the image", error);
+        }
+      };
+      if (document.readyState === "complete") start();
+      else window.addEventListener("load", start, { once: true });
+    }
+  }
+  customElements.define("hero-scene", HeroScene);
+</script>

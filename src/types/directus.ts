@@ -112,7 +112,6 @@ export interface Resume {
   certificates: Certificate[];
   awards: Award[];
   location: string;
-  profile_image: string;
 }
 
 export interface Schema {
