@@ -12,5 +12,5 @@ export default defineConfig({
   },
   // Enable site-wide features for performance and SEO
   site: 'https://aloiscrr.dev',
-  integrations: [sitemap({ filter: (page) => !page.includes('/lab/') })]
+  integrations: [sitemap()]
 });

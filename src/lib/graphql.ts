@@ -13,7 +13,6 @@ query GetResume {
     title
     summary
     location
-    profile_image
     links {
       id
       name

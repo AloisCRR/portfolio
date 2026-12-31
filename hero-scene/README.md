@@ -8,7 +8,7 @@ A developer at a triple-monitor desk, modelled as text, lit in Blender and anima
 - `render.py`: the still image, `hero.png` (transparent, 1000 x 1000)
 - `bake.py`: the version for the site. It stores the lighting in one texture, drops faces the camera cannot see, and splits off the parts that move
 
-The site uses the files in `src/assets/hero`. The animation is in `src/scripts/heroScene.ts`, the component is `src/components/HeroScene.astro`, and the test page is `/lab/hero-3d`.
+The site uses the files in `src/assets/hero`. The animation is in `src/scripts/heroScene.ts`, and the component is `src/components/HeroScene.astro`.
 
 ## Rebuild after changing the model
 
